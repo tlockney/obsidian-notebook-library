@@ -173,20 +173,17 @@ Changing a setting redraws open notebooks and embeds; text fields save 0.5 s aft
 
 The header action opens the notebook in another app:
 
-> [!NOTE]
-> **Unreleased in ganymede-ui.** Open in Ganymede on iPad and iPhone needs
-> a Ganymede build that includes
-> [ganymede-ui#640](https://github.com/tlockney/ganymede-ui/issues/640);
-> no release has it yet. Until then the action is offered there but
-> Ganymede doesn't open the notebook.
-
 - **Ganymede** (default): action "Open in Ganymede".
   - macOS desktop: `ganymede://open?path=<absolute path>`, which the Mac app
     handles.
-  - iPad and iPhone: `ganymede://open?folder=<vault name>&file=<path in the
+  - iPad and iPhone: `ganymede://open?folder=<vault folder name>&file=<path in the
 vault>`. Ganymede must have the vault folder, once: grant it in
     Ganymede under Settings › Link Folders, or choose Grant Access… when the
-    first link asks. The folder name has to match the vault's name exactly.
+    first link asks. The folder name is taken from the vault's actual folder
+    (Obsidian 1.7.2+, when it reports a plain path or `file:` URL), else from
+    the vault's name; it has to match the
+    granted folder's name exactly. Not yet checked by hand on a device
+    ([#12](https://github.com/tlockney/obsidian-notebook-library/issues/12)).
     Not offered on Android, Windows or Linux.
 
 - **System default app**: Obsidian's `openWithDefaultApp`, on desktop
