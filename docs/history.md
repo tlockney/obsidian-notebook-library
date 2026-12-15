@@ -223,4 +223,9 @@ folder's name. `NotebookView.vaultFolderName` calls the adapter's
 `minAppVersion` stays 1.5.0), and `vaultFolderName` in `openwith.ts` takes the
 last path component, handling a plain path, a `file://` URL, percent-encoding
 and trailing slashes. With no usable root (older Obsidian, a throw, an empty
-result) it falls back to `app.vault.getName()`. Not tried on a device.
+result) it falls back to `app.vault.getName()`. The root is used only when it
+is a plain absolute path or a `file:` URL; `capacitor://`, `http(s)://` and
+anything else fall back too. No trimming and no backslash splitting (both are
+legal in iOS filenames); the query/fragment and `//host` of a `file:` URL are
+stripped. ganymede-ui#640 has shipped (v0.20.0), so the unreleased notes are
+gone. Not tried on a device: the by-hand check is #12.

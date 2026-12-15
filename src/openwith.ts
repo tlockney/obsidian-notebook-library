@@ -14,19 +14,20 @@ export function ganymedeOpenUrl(fullPath: string): string {
  * path relative to that folder. Both values are encoded, so a `/` in the file
  * path becomes %2F; the app decodes query values.
  */
-export function ganymedeFolderUrl(vaultFolderName: string, vaultRelativePath: string): string {
-  return `ganymede://open?folder=${encodeURIComponent(vaultFolderName)}&file=${encodeURIComponent(vaultRelativePath)}`;
+export function ganymedeFolderUrl(folderName: string, vaultRelativePath: string): string {
+  return `ganymede://open?folder=${encodeURIComponent(folderName)}&file=${encodeURIComponent(vaultRelativePath)}`;
 }
 
 /**
  * The vault folder's name from the vault root as the mobile adapter reports it
- * (`CapacitorAdapter.getFullPath('')`): a plain path or a `file://` URL, with
- * or without a trailing slash, possibly percent-encoded. Returns the last path
- * component, or `fallback` when there is no usable root.
+ * (`CapacitorAdapter.getFullPath('')`). Used only when the root is a plain
+ * absolute path (starts with `/`) or a `file:` URL, with or without a trailing
+ * slash, possibly percent-encoded. Any other root (`capacitor://`, `https://`,
+ * a relative path) returns `fallback`, as does an empty result.
  */
 export function vaultFolderName(root: string | undefined, fallback: string): string {
   if (!root) return fallback;
-  let path = root.trim();
+  let path = root;
   if (/^file:/i.test(path)) {
     path = path.replace(/^file:(\/\/[^/]*)?/i, '').replace(/[?#].*$/, '');
     try {
@@ -34,8 +35,10 @@ export function vaultFolderName(root: string | undefined, fallback: string): str
     } catch {
       return fallback;
     }
+  } else if (!path.startsWith('/')) {
+    return fallback;
   }
-  const parts = path.split(/[\\/]+/).filter(Boolean);
+  const parts = path.split('/').filter(Boolean);
   return parts.length ? parts[parts.length - 1] : fallback;
 }
 
