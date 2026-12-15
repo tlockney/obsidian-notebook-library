@@ -186,7 +186,9 @@ The header action opens the notebook in another app:
   - iPad and iPhone: `ganymede://open?folder=<vault name>&file=<path in the
 vault>`. Ganymede must have the vault folder, once: grant it in
     Ganymede under Settings › Link Folders, or choose Grant Access… when the
-    first link asks. The folder name has to match the vault's name exactly.
+    first link asks. The folder name is taken from the vault's actual folder
+    (Obsidian 1.7.2+), else from the vault's name; it has to match the
+    granted folder's name exactly.
     Not offered on Android, Windows or Linux.
 
 - **System default app**: Obsidian's `openWithDefaultApp`, on desktop

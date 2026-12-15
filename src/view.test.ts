@@ -524,6 +524,29 @@ describe('NotebookView Open in Ganymede', () => {
     );
   });
 
+  it.each([
+    ['a plain path', '/private/var/Notes Folder/', 'Notes%20Folder'],
+    ['a file URL', 'file:///var/iCloud~md~obsidian/Documents/Real%20Name', 'Real%20Name'],
+  ])('takes the folder name from the adapter root (%s)', (_n, root, enc) => {
+    const open = vi.spyOn(window, 'open').mockImplementation(() => null);
+    h.platform.isDesktopApp = false;
+    h.platform.isIosApp = true;
+    const getFullPath = vi.fn(() => root);
+    setup({}, { getFullPath }, 'a.ipynb');
+    h.actions.find(a => a.title === 'Open in Ganymede')!.cb();
+    expect(getFullPath).toHaveBeenCalledWith('');
+    expect(open).toHaveBeenCalledWith(`ganymede://open?folder=${enc}&file=a.ipynb`);
+  });
+
+  it('falls back to the vault name when getFullPath throws', () => {
+    const open = vi.spyOn(window, 'open').mockImplementation(() => null);
+    h.platform.isDesktopApp = false;
+    h.platform.isIosApp = true;
+    setup({}, { getFullPath: () => { throw new Error('x'); } }, 'a.ipynb');
+    h.actions.find(a => a.title === 'Open in Ganymede')!.cb();
+    expect(open).toHaveBeenCalledWith('ganymede://open?folder=My%20Vault&file=a.ipynb');
+  });
+
   it('offers nothing on Android', () => {
     h.platform.isDesktopApp = false;
     h.platform.isMacOS = false;

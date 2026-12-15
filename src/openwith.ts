@@ -18,6 +18,27 @@ export function ganymedeFolderUrl(vaultFolderName: string, vaultRelativePath: st
   return `ganymede://open?folder=${encodeURIComponent(vaultFolderName)}&file=${encodeURIComponent(vaultRelativePath)}`;
 }
 
+/**
+ * The vault folder's name from the vault root as the mobile adapter reports it
+ * (`CapacitorAdapter.getFullPath('')`): a plain path or a `file://` URL, with
+ * or without a trailing slash, possibly percent-encoded. Returns the last path
+ * component, or `fallback` when there is no usable root.
+ */
+export function vaultFolderName(root: string | undefined, fallback: string): string {
+  if (!root) return fallback;
+  let path = root.trim();
+  if (/^file:/i.test(path)) {
+    path = path.replace(/^file:(\/\/[^/]*)?/i, '').replace(/[?#].*$/, '');
+    try {
+      path = decodeURIComponent(path);
+    } catch {
+      return fallback;
+    }
+  }
+  const parts = path.split(/[\\/]+/).filter(Boolean);
+  return parts.length ? parts[parts.length - 1] : fallback;
+}
+
 /** Schemes a template may never use: they run script or reach local files. */
 export const BLOCKED_SCHEMES = ['javascript', 'data', 'file', 'vbscript'];
 

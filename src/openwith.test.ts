@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   buildCustomUrl,
   ganymedeFolderUrl,
+  vaultFolderName,
   ganymedeOpenUrl,
   resolveOpenAction,
   usesAbsolutePath,
@@ -41,6 +42,23 @@ describe('ganymedeFolderUrl', () => {
     expect(u.searchParams.get('folder')).toBe('V&1 #x');
     expect(u.searchParams.get('file')).toBe('d 1/n?&#%.ipynb');
     expect(u.searchParams.has('path')).toBe(false);
+  });
+});
+
+describe('vaultFolderName', () => {
+  it.each([
+    ['/var/mobile/iCloud/Notes', 'Notes'],
+    ['/var/mobile/iCloud/Notes/', 'Notes'],
+    ['file:///var/mobile/iCloud~md~obsidian/Documents/My%20Vault/', 'My Vault'],
+    ['file:///var/x/Z%C3%BCrich', 'Zürich'],
+    ['file://localhost/var/x/V', 'V'],
+    ['/var/x/100%25', '100%25'],
+  ])('%s -> %s', (root, name) => {
+    expect(vaultFolderName(root, 'fb')).toBe(name);
+  });
+
+  it.each([undefined, '', '/', 'file:///', 'file:///a/%E0%A4%A'])('falls back for %s', root => {
+    expect(vaultFolderName(root, 'fb')).toBe('fb');
   });
 });
 

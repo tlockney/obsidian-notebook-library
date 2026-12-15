@@ -214,3 +214,13 @@ line is code depends on context (a loose list item's continuation paragraph
 is not): math placeholders that end up inside `code` or `pre` are restored as
 plain text. Characters written as numeric references (`&#xE000;`) are
 excluded when choosing the delimiter, so they can't forge a placeholder.
+
+## 2026-12-15, Folder name from the vault root on iPad and iPhone (#9)
+
+The iPad and iPhone link no longer assumes the vault's name equals its
+folder's name. `NotebookView.vaultFolderName` calls the adapter's
+`getFullPath('')` when it exists (Obsidian 1.7.2+, feature-detected, so
+`minAppVersion` stays 1.5.0), and `vaultFolderName` in `openwith.ts` takes the
+last path component, handling a plain path, a `file://` URL, percent-encoding
+and trailing slashes. With no usable root (older Obsidian, a throw, an empty
+result) it falls back to `app.vault.getName()`. Not tried on a device.
